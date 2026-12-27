@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Telekart | Telemetría de karting</title><link rel="icon" href="./favicon.svg"><style>*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#ff3447;--stroke:#343437;--soft:#b7b7bc}
+html{background:#0a0a0b;color:#fafafa;font-family:Arial,Helvetica,sans-serif;scroll-behavior:smooth}
+body{margin:0} a{color:inherit;text-decoration:none}
+header,nav,.line,.btn,button,.brand,.tag,.spread,h2,.stagenote,footer{display:flex;align-items:center;gap:12px}
+header,footer,.spread{justify-content:space-between}
+header,main{max-width:1580px;margin:auto}
+header{padding:23px 5%;border-bottom:1px solid #ffffff19;position:relative;z-index:2}
+nav{gap:32px;font-size:.96rem;color:#ddd}
+nav a:hover,summary:hover{color:var(--red)}
+.brand{font:italic 1000 1.6rem Arial;letter-spacing:-1.5px;gap:0}
+.brand i{margin-right:11px;transform:skewX(-24deg);width:25px;height:19px;background:repeating-linear-gradient(90deg,#ff263b 0 6px,transparent 6px 9px)}
+.brand b,em,.danger{color:var(--red)}
+.line,.spread{flex-wrap:wrap}
+button,.btn,input{font:600 .95rem Arial;border:1px solid #444448;padding:14px 20px;border-radius:9px;background:#151517;color:white}
+button,.btn{justify-content:center;cursor:pointer;gap:9px;transition:background .18s}
+button:hover,.btn:hover{background:#303034}
+button:disabled{opacity:.6;cursor:progress}
+input{font-size:1rem;flex:1;min-width:0;background:#0c0c0e;font-weight:400}
+.primary{background:#d81029;border-color:transparent}
+.primary:hover{background:#ef1e34}
+.login{background:transparent;padding:12px 17px}
+.hero{position:relative;display:grid;grid-template-columns:40% 60%;padding:0 0 0 5%;align-items:center;min-height:clamp(590px,83svh,850px);isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse 49% 70% at 69% 47%,#373739,#1a1a1c 55%,#0a0a0b)}
+.copy{z-index:1;position:relative;padding:52px 0}
+.tag{font:bold .83rem Arial;text-transform:uppercase;letter-spacing:.14em;color:#e3e3e6}
+.tag svg,.steps svg{color:var(--red)}
+h1{font:900 italic clamp(4rem,7.9vw,8.4rem)/.93 Arial;letter-spacing:-.07em;margin:27px 0 25px}
+p{line-height:1.55;color:var(--soft);margin:10px 0 22px}
+.copy p{font-size:clamp(1.1rem,1.47vw,1.46rem);max-width:420px;margin-bottom:32px}
+.stage{height:100%;position:relative;margin-left:-7%;min-height:560px}
+.stage iframe{position:absolute;top:0;width:100%;height:100%;border:none}
+.stagenote{position:absolute;bottom:5%;right:9%;font-size:.9rem;color:#ccc;pointer-events:none}
+#recorrido,footer{padding:75px 5%;border-top:1px solid #262629}
+#recorrido .tag{color:#ff5362}
+#recorrido h2{font:bold clamp(2rem,4vw,4rem)/1.05 Arial;letter-spacing:-.05em;margin:20px 0 48px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6%}
+.steps>div{border-top:1px solid var(--stroke);padding-top:24px}
+.steps h3{font-size:1.3rem;margin:20px 0 0;letter-spacing:-.03em}
+footer{padding-block:25px;color:#aaa;font-size:.92rem;flex-wrap:wrap}
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;align-content:start;padding:0;min-height:0;background:radial-gradient(ellipse 80% 44% at 50% 72%,#373739,#0a0a0b)}
+  .copy{padding:44px 6% 0}
+  .copy p{font-size:1.12rem;max-width:510px;margin-bottom:22px}
+  h1{font-size:clamp(4.1rem,12vw,6rem);margin-block:20px}
+  .stage{margin:0;min-height:0;height:clamp(320px,82vw,540px)}
+  .stage iframe{height:95%}
+  .stagenote{bottom:3%;font-size:.84rem;right:6%}
+  .steps{grid-template-columns:1fr;gap:14px}
+  .steps h3{margin-top:10px}
+  nav{display:none}
+  .brand{font-size:1.27rem}
+  .brand i{height:16px}
+  header{padding-block:16px}
+  .btn,button{padding:13px 14px;font-size:.9rem}
+  #recorrido{padding-block:45px}
+}
+@media(max-width:375px){.brand i{display:none}.line{gap:7px}.btn{font-size:.86rem;padding-inline:11px}}
+</style></head><body><header><a class="brand" href="./" aria-label="Telekart"><i></i>TELE<b>KART</b></a><nav><a href="#recorrido">Cómo funciona</a><a href="./demo.html">Demo 3D</a></nav><a class="btn login" target="_top" href="https://telekart-c3b.russetsiren24.chatgpt.site/?panel=1"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>Iniciar sesión</a></header><main><section class="hero"><div class="copy"><div class="tag"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag" aria-hidden="true"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"></path></svg> Telemetría de karting</div><h1>Tu kart.<br/><em>En vivo.</em></h1><p>Sigue la velocidad, el giro del volante y el recorrido en pista desde una sola vista 3D.</p><div class="line"><a class="btn primary" href="./demo.html"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>Probar la demo</a><a class="btn" target="_top" href="https://telekart-c3b.russetsiren24.chatgpt.site/?panel=1">Mis sesiones</a></div></div><div class="stage"><iframe src="./demo.html#portada" title="Kart 3D interactivo de demostración"></iframe><div class="stagenote"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate3d lucide-rotate-3d" aria-hidden="true"><path d="m15.194 13.707 3.814 1.86-1.86 3.814"></path><path d="M16.47214 7.52786 A 5 10 0 1 0 13 21.79796"></path><path d="M21.79796 11 A 10 5 0 1 0 19 15.57071"></path></svg> Arrastra para girar</div></div></section><section id="recorrido"><div class="tag">Cómo funciona</div><h2>De la pista a tu pantalla</h2><div class="steps"><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gauge" aria-hidden="true"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg><h3>Prueba el kart</h3><p>Explora el modelo 3D y sus instrumentos con un recorrido simulado. Puedes pausarlo en cualquier curva.</p></div><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route" aria-hidden="true"><circle cx="6" cy="19" r="3"></circle><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path><circle cx="18" cy="5" r="3"></circle></svg><h3>Conéctate a la tanda</h3><p>Entra con el usuario y la contraseña que te entregue el responsable de pista. Verás el recorrido relativo mientras el kart transmita.</p></div><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg><h3>Revisa tu sesión</h3><p>Vuelve a tu historial para reproducir la tanda. Desplaza el cursor para comparar el giro del volante y la velocidad en cada tramo.</p></div></div></section><footer>Telekart<span>La demo usa datos simulados. El acceso a las sesiones requiere una cuenta de piloto.</span></footer></main></body></html>
