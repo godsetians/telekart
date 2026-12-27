@@ -475,13 +475,14 @@
     const historyDemo=[];
     let playing=true,tick=0;
     function sample(i){
-      const t=i/10,omega=Math.PI/14,a=t*omega;
-      const x=58*Math.sin(a),y=31*Math.sin(2*a);
-      const dx=58*Math.cos(a),dy=62*Math.cos(2*a);
-      const speed=Math.hypot(dx,dy);
-      const curvature=(dx*(-4*y)+dy*x)/(speed**3);
+      // Ocho con curvas sostenidas y frenada en los extremos. Solo para la demo.
+      const t=i/10,L=10,omega=2*Math.PI/7,u=t*omega;
+      const a=u-.18*Math.sin(2*u),rate=omega*(1-.36*Math.cos(2*u));
+      const s=Math.sin(a),c=Math.cos(a),q=1+s*s;
+      const x=L*c/q,y=x*s,speed=L*rate/Math.sqrt(q);
+      const curvature=3*c/(L*Math.sqrt(q));
       return {seq:i,boot:1,t,tow:i*100,age:0,gps:4,x,y,
-        ang:Math.atan(1.05*curvature)*180/Math.PI*4,v:speed*omega*3.6};
+        ang:Math.atan(1.03*curvature)*180/Math.PI*4,v:speed*3.6};
     }
     const hero=location.hash==='#portada'; if(hero)document.documentElement.classList.add('hero'); const current=()=>historyDemo.at(-1);
     function canvas(id) {
@@ -519,6 +520,12 @@
       let i = a.length;
       while (i > 0 && a.at(-1).t - a[i - 1].t < s) i--;
       return a.slice(i);
+    }
+    // Ackermann del modelo, en metros. +X apunta a la izquierda del piloto.
+    const axleSpan=1.03, pivotX=.449, stubLength=.075;
+    function frontSteering(degrees){
+      const tangent=Math.tan(Math.max(-35,Math.min(35,degrees))*Math.PI/180);
+      return [1,-1].map(side=>Math.atan2(tangent,1-side*pivotX*tangent/axleSpan));
     }
     function makeKart3D(canvas) {
       const PI=Math.PI, tau=2*PI, sin=Math.sin, cos=Math.cos;
@@ -587,8 +594,8 @@
       tube([-.45,.125,.52],[.45,.125,.52],.021,black);
       for(let s of [-1,1]){
         pipe([[s*.31,.1,-.62],[s*.28,.08,-.32],[s*.245,.08,.31],[s*.37,.095,.54],[s*.25,.085,.75]],.023,paint);
-        tube([s*.37,.13,.53],[s*.53,.145,.52],.024,steel);
-        tube([s*.11,.14,.23],[s*.5,.17,.47],.009,rim);
+        tube([s*.37,.13,.53],[s*pivotX,.145,.52],.024,steel);
+        tube([s*.11,.14,.23],[s*pivotX,.145,.52],.009,rim);
         pipe([[s*.25,.09,.1],[s*.13,.255,.21],[0,.305,.215]],.014,paint);
         pipe([[s*.18,.1,-.12],[s*.245,.27,-.39],[s*.165,.39,-.44]],.013,metal);
         tube([s*.13,.095,.54],[s*.18,.24,.59],.012,metal);
@@ -692,7 +699,18 @@
       // Cada rueda gira en torno a su eje local después de orientar la mangueta.
       for(let side of [-1,1])for(let front of [false,true]){
         let w=front ? .075 : .103;
-        group([side*(front ? .524 : .526),.145,front ? .52 : -.51],(_,turn,spin)=>rx(spin).map(p=>apply(ry(front?turn:0),p)));
+        if(front){
+          const center=[0,.145,0];
+          group(center,(_,turn,spin)=>{
+            const yaw=turn[side===1?0:1],steering=ry(yaw);
+            center[0]=side*(pivotX+stubLength*cos(yaw));
+            center[2]=.52-side*stubLength*sin(yaw);
+            return rx(spin).map(axis=>apply(steering,axis));
+          });
+          tube([-side*stubLength,0,0],O,.019,steel);
+        }else{
+          group([side*.526,.145,-.51],(_,turn,spin)=>rx(spin));
+        }
         lathe(O,X,[[-w,.081],[-w,.113],[-w+.006,.129],[-w+.019,.142],[-w+.032,.145],[w-.032,.145],[w-.019,.142],[w-.006,.129],[w,.113],[w,.081]],rubber,44);
         for(let sign of [-1,1]){
           let a=sign*w;
@@ -713,15 +731,17 @@
           tube([a*.5,0,0],[a,0,0],.029,metal);
           tube([a,0,0],[a*1.07,0,0],.013,black,8);
         }
-        for(let z of [-1,1])lathe(O,X,[[z*w*.44,.1454],[z*w*.44+.003,.1454]],black,40);
+        // El filete rojo acompaña la dirección incluso con el kart detenido.
+        if(front)lathe(O,X,[[side*.021,.146],[side*.032,.146]],paint,44);
+        for(let z of [-1,1])lathe(O,X,[[z*w*.44,.1454],[z*w*.44+.003,.1454]],black,44);
         // Marcas de rodadura discretas que hacen visible la rotación.
         for(let i=0;i<6;i++){
           let t=i*tau/6;
-          lathe(O,X,[[.025,.1456],[w-.031,.1456]],steel,2,t,t+.049);
+          lathe(O,X,[[-.018,.146],[.018,.146]],i===0?white:steel,2,t,t+.065);
         }
       }
       // Cámara ortográfica y luz de estudio. El plano inferior solo dibuja las sombras.
-      let yaw=1.06, pitch=.72, drag=null, dirty=true;
+      let yaw=.95, pitch=.86, drag=null, dirty=true;
       const orbit=(x,y)=>{yaw+=x; pitch=Math.max(.18,Math.min(1.46,pitch+y));dirty=true};
       canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
       canvas.onpointermove=e=>{
@@ -734,7 +754,7 @@
         const d={ArrowLeft:[.11,0],ArrowRight:[-.11,0],ArrowUp:[0,.09],ArrowDown:[0,-.09]}[e.key];
         if(d){e.preventDefault();orbit(...d)}
       };
-      on("cReset",()=>{yaw=1.06;pitch=.72;dirty=true});
+      on("cReset",()=>{yaw=.95;pitch=.86;dirty=true});
       const gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});
       let drawScene;
       function setupGL(){
@@ -913,7 +933,7 @@
       g.beginPath();g.moveTo(w-19,23);g.lineTo(w-23,34);g.lineTo(w-19,32);g.lineTo(w-15,34);g.fill();
     }
     const client=(()=>{
-      let model,raf=0,spin=0,lastTime=0,stampMap=0,hand=0,turn=0;
+      let model,raf=0,spin=0,lastTime=0,stampMap=0,hand=0,turn=[0,0];
       const radius=.145; // metros, radio ilustrativo del neumático
       function animate(now){
         if(!document.body.classList.contains("clientMode")){raf=0;return}
@@ -927,7 +947,7 @@
         const approach=(x,y)=>Math.abs(y-x)<.0004?y:x+(y-x)*(1-Math.exp(-dt*21));
         if(ok(angle)){
           hand=approach(hand,angle*Math.PI/180);
-          if(ok(target))turn=approach(turn,Math.max(-52,Math.min(52,target))*Math.PI/180);
+          turn=frontSteering(target).map((value,i)=>approach(turn[i],value));
         }
         $("cIcon").style.transform="rotate("+(-hand)+"rad)";
         model(hand,turn,spin,now);
