@@ -1,3 +1,4 @@
+import {showLights,podium,saveCard} from './podium.mjs';
 import {colors,seconds,downloadResults} from './race-core.mjs';
 import {drawTrack,scoreboard} from './map.mjs';
 const $=id=>document.getElementById(id),text=(id,value)=>$(id).textContent=value;
@@ -7,6 +8,22 @@ const url=new URL(location.href);
 let invite=url.hash.slice(1),heat=url.searchParams.get('heat');
 const demo=!invite&&!heat;
 let selected,view,finished=false,lastPaint=0;
+const root=document.documentElement;
+function fullState(){
+ const full=!!(document.fullscreenElement||document.webkitFullscreenElement||root.classList.contains('expanded'));
+ const label=full?'Salir de pantalla completa':'Pantalla completa';
+ $('full').setAttribute('aria-pressed',String(full));$('full').setAttribute('aria-label',label);$('full').title=label;
+}
+$('full').onclick=async()=>{
+ try{
+   if(root.classList.contains('expanded'))root.classList.remove('expanded');
+   else if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+   else if(root.requestFullscreen||root.webkitRequestFullscreen)await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+   else root.classList.add('expanded');
+ }catch{if(!document.fullscreenElement)root.classList.add('expanded')}
+ fullState();
+};
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,fullState);
 function neighbor(id,r,me){
  const el=$(id);el.replaceChildren();
  if(!r){el.append(tag('strong',id==='ahead'?'Lideras':'Última posición'));return}
@@ -22,16 +39,24 @@ function race(state){
  if(!me)throw Error('No encontramos tu kart en esta tanda.');
  text('event',state.title+' · '+(demo?'6 pilotos':state.track));
  text('status',demo?'Simulación':({count:'Salida en '+Math.ceil(-t)+' s',pause:'En pausa',grid:'En parrilla',end:'Finalizada',live:!me.online?'Desconectado':me.v==null?'Sin señal GPS':'En línea'})[phase]);
- const waiting=['grid','count'].includes(phase);
+ const signal=phase==='count'||(phase==='live'&&t<1.15);
+ show('lights',signal);
+ if(signal){
+   for(const id of ['lobby','hud','end'])show(id,false);
+   showLights($('lights'),t,phase==='live');return;
+ }
+ const waiting=phase==='grid';
  show('lobby',waiting);show('hud',!waiting&&phase!=='end');show('end',phase==='end');
  if(waiting){
    text('intro','Kart '+me.number+' · '+me.nick);
-   text('lead',phase==='count'?'Salida en '+Math.ceil(-t)+' s':'Esperando la salida');
+   text('lead','Esperando la salida');
    scoreboard($('grid'),racers);return;
  }
  if(phase==='end'){
    finished=true;
    text('finishTitle',demo?'Bikarts · rivales virtuales':state.title);
+   podium($('podium'),racers);
+   $('card').onclick=()=>saveCard(state,me,demo);
    $('rows').replaceChildren();
    racers.forEach((p,j)=>{
      const tr=document.createElement('tr');
@@ -59,15 +84,18 @@ addEventListener('resize',()=>{if(view)race(view)});
 async function simulate(){
  const {field,duration}=await import('./bikarts.mjs');
  show('transport',true);show('exit',true);
- let elapsed=0,playing=true,stamp=performance.now();
+ let elapsed=-6,playing=true,stamp=performance.now();
  const seek=$('seek');seek.max=duration;text('total',seconds(duration,true));
  function draw(){
-   seek.value=elapsed;text('stamp',seconds(elapsed,true));text('pause',playing?'Pausar':'Continuar');
-   show('transport',elapsed<duration);race(field(elapsed));
+   seek.value=Math.max(0,elapsed);text('stamp',seconds(elapsed,true));text('pause',playing?'Pausar':'Continuar');
+   show('transport',elapsed<duration);
+   const state=field(Math.max(0,elapsed));
+   if(elapsed<0){state.phase='count';state.elapsed=elapsed}
+   race(state);
  }
  function move(t){elapsed=Math.min(duration,t);playing=playing&&elapsed<duration;stamp=performance.now();draw()}
  $('pause').onclick=()=>{playing=!playing;move(elapsed)};
- $('again').onclick=()=>{playing=true;move(0)};
+ $('again').onclick=()=>{playing=true;move(-6)};
  $('skip').onclick=()=>move(duration);
  seek.oninput=()=>move(+seek.value);
  document.addEventListener('visibilitychange',()=>stamp=performance.now());
@@ -114,14 +142,23 @@ async function poll(){
  let delay=2300;
  try{
    if(heat){
-     const state=await post('board',{id:heat});warn('');race(state);delay=state.phase==='count'?450:state.phase==='grid'?2000:1000;
+     const sent=performance.now();
+     const state=await post('board',{id:heat});
      lastPaint=performance.now();
+     if(state.phase==='count'||state.phase==='live'){
+       const lag=lastPaint-sent;
+       if(lag>1800)throw Error('Actualizando señal');
+       state.elapsed=(Number.isFinite(state.serverTime)&&Number.isFinite(state.startAt)?(state.serverTime-state.startAt)/1000:state.elapsed)+lag/2000;
+     }
+     warn('');race(state);
+     delay=state.phase==='count'?Math.min(480,Math.max(110,-state.elapsed*950)):state.phase==='grid'?1500:state.phase==='live'&&state.elapsed<1.15?160:1000;
    }else{
      const data=await post('grid',{invite});
      if(heat||joining)return;
      if(data.joined){enter(data.joined);delay=1}else options(data);
    }
  }catch(e){
+   show('lights',false);
    if(e.status===403){finished=true;show('lobby',false);show('hud',false);text('status','Sin acceso')}
    if(view&&!finished){show('hud',false);text('status','Sin conexión')}
    warn(e.status?e.message:'Sin conexión. Intentando reconectar…');
@@ -135,8 +172,17 @@ $('joinForm').onsubmit=async e=>{
  finally{joining=false;poll()}
 };
 if(!demo)setInterval(()=>{
- if(view?.phase!=='live'||document.hidden||$('hud').hidden)return;
+ if(document.hidden||!view)return;
  const delta=(performance.now()-lastPaint)/1000;
+ if(view.phase==='count'&&!$('lights').hidden){
+   if(delta>1.8){show('lights',false);text('status','Reconectando');return}
+   const t=view.elapsed+delta;
+   text('status',t>=0?'Verificando':'Salida en '+Math.ceil(-t)+' s');
+   showLights($('lights'),t,false);return;
+ }
+ if(view.phase!=='live')return;
+ if(!$('lights').hidden&&view.elapsed+delta>=1.15){show('lights',false);show('hud',true);drawTrack($('track'),view.path,view.racers)}
+ if($('hud').hidden)return;
  if(delta>4){show('hud',false);text('status','Sin conexión');return}
  const me=view.racers.find(r=>r.own);
  const t=view.elapsed+delta;

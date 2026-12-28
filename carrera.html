@@ -3,8 +3,9 @@
 <meta name="referrer" content="no-referrer"><title>Telekart · Carrera</title>
 <link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./race.css"></head>
 <body><main>
-<header><a href="./" class="mark"><i></i>TELE<b>KART</b></a><span id="event">Carrera</span><span id="status">Conectando</span><a id="exit" hidden href="./demo.html#bikarts">Vista 3D</a></header>
+<header><a href="./" class="mark"><i></i>TELE<b>KART</b></a><span id="event">Carrera</span><span id="status">Conectando</span><a id="exit" hidden href="./demo.html#bikarts">Vista 3D</a><button id="full" aria-label="Pantalla completa" title="Pantalla completa" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></header>
 <div id="message" role="status" hidden></div>
+<section id="lights" hidden aria-label="Semáforo de salida"><small>Telekart · Parrilla de salida</small><div class="bank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><strong role="status"></strong></section>
 <section id="lobby" hidden>
  <small id="intro">Antes de salir</small><h1 id="lead">Elige tu kart</h1>
  <form id="joinForm" hidden><label>Apodo<input id="nick" required maxlength="18" placeholder="Escribe un apodo" autocomplete="off"></label>
@@ -26,9 +27,9 @@
  </div>
  <div class="timing"><span>Vuelta actual <b id="current"></b></span><span>Anterior <b id="last"></b></span><span>Máxima <b id="max"></b></span></div>
 </section>
-<section id="end" hidden><small id="finishTitle">Bandera a cuadros</small><h1>Clasificación</h1>
+<section id="end" hidden><small id="finishTitle">Bandera a cuadros</small><h1>Clasificación</h1><div id="podium" aria-label="Podio"></div>
  <div class="table"><table><thead><tr><th>Pos.</th><th>Piloto</th><th>Vueltas</th><th>Mejor vuelta</th><th>Tiempo total</th><th>Máx. km/h</th></tr></thead><tbody id="rows"></tbody></table></div>
- <div class="actions"><button id="save">Descargar resultados · CSV</button><a id="replay" hidden>Mi vuelta en 3D</a><button id="again" hidden>Repetir</button></div>
+ <div class="actions"><button id="card">Mi tarjeta · PNG</button><button id="save">Descargar resultados · CSV</button><a id="replay" hidden>Mi vuelta en 3D</a><button id="again" hidden>Repetir</button></div>
 </section>
 <footer id="transport" hidden><button id="pause">Pausar</button><span id="stamp"></span><input type="range" aria-label="Tiempo de simulación" id="seek" min="0" step=".01"><span id="total"></span><button id="skip">Resultados</button></footer>
 </main><script type="module" src="./carrera.mjs"></script></body></html>
