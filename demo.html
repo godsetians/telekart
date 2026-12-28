@@ -453,6 +453,8 @@
       .cStage{min-height:calc(100svh - 110px)}
       #biTime:not([hidden])+.cStage{min-height:calc(100svh - 148px)}
     }
+    #startRace{color:white;text-decoration:none;font-weight:700;padding:7px 13px;border-radius:40px;background:#ce1129;font-size:13px;white-space:nowrap}
+    @media(max-width:440px){#biTotal{display:none}#startRace{padding:6px 10px;font-size:12px}}
   </style>
   <body class="clientMode"><main>
     <section class="visible" id="clientPage" data-name="Cliente">
@@ -467,7 +469,7 @@
       <div id="biTime" hidden>
         <output id="biNow" aria-live="off" for="biSeek">0:00.0</output>
         <input id="biSeek" type="range" min="0" step="1" value="0" aria-label="Tiempo de la tanda Bikarts">
-        <span id="biTotal" class="total"></span>
+        <span id="biTotal" class="total"></span><a id="startRace" href="./carrera.html">Modo carrera</a>
       </div>
       <div class="cStage">
         <div class="cDash">
@@ -1426,6 +1428,7 @@
         return;
       }
       if(inBikarts){
+        if(typeof raceMap==="function"){raceMap($("cRoute"),m.t);return}
         const xs=bikarts.map(o=>o.x),ys=bikarts.map(o=>o.y);
         const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
         const scale=Math.min((w-42)/(x1-x0),(h-32)/(y1-y0));
@@ -1559,5 +1562,10 @@
     },40);
     chooseMode();
   </script>
-  </body>
+  <script type="module">
+    if(location.hash!=="#portada"){
+      const [{field},{drawTrack}]=await Promise.all([import("./bikarts.mjs"),import("./map.mjs")]);
+      window.raceMap=(canvas,t)=>{const {path,racers}=field(t);drawTrack(canvas,path,racers)};
+    }
+  </script></body>
 </html>
